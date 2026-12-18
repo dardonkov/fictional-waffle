@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Website Refresh",
+      "owner": "Maya Chen",
+      "status": "In Progress",
+      "recentActivity": "Homepage prototype approved and implementation started.",
+      "priority": "High"
+    },
+    {
+      "name": "Mobile Onboarding",
+      "owner": "Jordan Lee",
+      "status": "At Risk",
+      "recentActivity": "Analytics review uncovered two setup-screen blockers.",
+      "priority": "Critical"
+    },
+    {
+      "name": "Customer Portal",
+      "owner": "Priya Nair",
+      "status": "Planning",
+      "recentActivity": "Requirements workshop completed with support and billing.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Release Automation",
+      "owner": "Theo Martin",
+      "status": "Active",
+      "recentActivity": "Deployment pipeline now covering staging releases.",
+      "priority": "Low"
+    }
+  ]
+}

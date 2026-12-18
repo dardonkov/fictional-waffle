@@ -1,0 +1,505 @@
+:root {
+  color-scheme: light;
+  --canvas: #f4f6fa;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --ink: #172033;
+  --ink-muted: #64748b;
+  --line: #dfe5ed;
+  --line-strong: #ccd5e1;
+  --accent: #5b5bd6;
+  --accent-dark: #4545b5;
+  --accent-soft: #ededff;
+  --teal: #0f766e;
+  --teal-soft: #dff7f2;
+  --amber: #a15c07;
+  --amber-soft: #fff2d8;
+  --rose: #b4233a;
+  --rose-soft: #fdebec;
+  --slate-soft: #eef2f6;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-card: 0 1px 2px rgba(23, 32, 51, 0.04),
+    0 8px 24px rgba(23, 32, 51, 0.07);
+  --shadow-hover: 0 3px 6px rgba(23, 32, 51, 0.06),
+    0 16px 36px rgba(23, 32, 51, 0.11);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 0;
+  background: var(--canvas);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 0;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(91, 91, 214, 0.07), transparent 24rem),
+    var(--canvas);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a,
+button,
+[tabindex]:not([tabindex="-1"]) {
+  outline-offset: 3px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 3px solid rgba(91, 91, 214, 0.34);
+  outline-offset: 3px;
+}
+
+.dashboard {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+
+.dashboard-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding: 0 2px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dashboard-header::after {
+  position: absolute;
+  bottom: -1px;
+  left: 2px;
+  width: 56px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+  content: "";
+}
+
+.dashboard-header h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(2rem, 4vw, 3.15rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-header p,
+.dashboard-header__intro {
+  max-width: 38rem;
+  margin: 10px 0 0;
+  color: var(--ink-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.project-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 238px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.project-card::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--line-strong);
+  content: "";
+}
+
+.project-card:hover {
+  border-color: #cbd3df;
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.project-card__header {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 22px 22px 16px;
+}
+
+.project-card__name {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.08rem;
+  font-weight: 760;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.project-card__owner {
+  min-width: 0;
+  margin: 7px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.project-card__activity {
+  min-width: 0;
+  margin: 18px 22px 0;
+  color: #526176;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.project-card__status,
+.project-card__priority {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.project-card__status {
+  min-height: 28px;
+  margin: 0;
+  padding: 7px 9px;
+  background: var(--slate-soft);
+  color: #4a5568;
+}
+
+.project-card__status::before {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.project-card__priority {
+  min-height: 30px;
+  margin: auto 22px 20px;
+  align-self: flex-start;
+  padding: 8px 10px;
+  border-color: var(--line);
+  background: var(--surface-subtle);
+  color: #586579;
+}
+
+/* Modifier hooks for cards and explicit status/priority classes. */
+.project-card--active::before,
+.project-card--on-track::before,
+.project-card--in-progress::before,
+.project-card[data-status="active"]::before,
+.project-card[data-status="on-track"]::before,
+.project-card[data-status="in-progress"]::before {
+  background: #18866f;
+}
+
+.project-card--planning::before,
+.project-card[data-status="planning"]::before {
+  background: var(--accent);
+}
+
+.project-card--at-risk::before,
+.project-card--risk::before,
+.project-card[data-status="at-risk"]::before,
+.project-card[data-status="risk"]::before {
+  background: #d58a20;
+}
+
+.project-card--blocked::before,
+.project-card[data-status="blocked"]::before {
+  background: #c43b4e;
+}
+
+.project-card--complete::before,
+.project-card--completed::before,
+.project-card[data-status="complete"]::before,
+.project-card[data-status="completed"]::before {
+  background: #667085;
+}
+
+.project-card--paused::before,
+.project-card[data-status="paused"]::before {
+  background: #8a94a5;
+}
+
+.project-card__status--active,
+.project-card__status--on-track,
+.project-card__status--in-progress,
+.project-card__status[data-status="active"],
+.project-card__status[data-status="on-track"],
+.project-card__status[data-status="in-progress"] {
+  border-color: #bce7dc;
+  background: var(--teal-soft);
+  color: #166c62;
+}
+
+.project-card__status--planning,
+.project-card__status[data-status="planning"] {
+  border-color: #d3d2ff;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.project-card__status--at-risk,
+.project-card__status--risk,
+.project-card__status[data-status="at-risk"],
+.project-card__status[data-status="risk"] {
+  border-color: #f2d49d;
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.project-card__status--blocked,
+.project-card__status[data-status="blocked"] {
+  border-color: #f1bcc2;
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.project-card__status--complete,
+.project-card__status--completed,
+.project-card__status--paused,
+.project-card__status[data-status="complete"],
+.project-card__status[data-status="completed"],
+.project-card__status[data-status="paused"] {
+  border-color: #d6dde7;
+  background: var(--slate-soft);
+  color: #515e70;
+}
+
+.project-card__priority--low,
+.project-card__priority[data-priority="low"] {
+  border-color: #ced7e3;
+  background: #f3f6fa;
+  color: #526176;
+}
+
+.project-card__priority--medium,
+.project-card__priority[data-priority="medium"] {
+  border-color: #efcf91;
+  background: var(--amber-soft);
+  color: #85520c;
+}
+
+.project-card__priority--high,
+.project-card__priority--critical,
+.project-card__priority[data-priority="high"],
+.project-card__priority[data-priority="critical"] {
+  border-color: #efb6bd;
+  background: var(--rose-soft);
+  color: #9e2638;
+}
+
+.dashboard-state {
+  width: 100%;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  margin: 0;
+  padding: 36px 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 8px 24px rgba(23, 32, 51, 0.04);
+  color: var(--ink-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-state--loading::before,
+.dashboard-state--empty::before,
+.dashboard-state--error::before,
+.dashboard-state--malformed::before,
+.dashboard-state--fetch-error::before {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 1.05rem;
+  font-weight: 850;
+  content: "···";
+}
+
+.dashboard-state--empty {
+  border-style: solid;
+  color: #56647a;
+}
+
+.dashboard-state--empty::before {
+  background: var(--slate-soft);
+  content: "0";
+}
+
+.dashboard-state--error,
+.dashboard-state--malformed,
+.dashboard-state--fetch-error {
+  border-color: #efb6bd;
+  background: #fffafa;
+  color: #8f2635;
+  box-shadow: 0 8px 24px rgba(180, 35, 58, 0.05);
+}
+
+.dashboard-state--error::before,
+.dashboard-state--malformed::before,
+.dashboard-state--fetch-error::before {
+  background: var(--rose-soft);
+  color: var(--rose);
+  content: "!";
+}
+
+@media (max-width: 980px) {
+  .dashboard {
+    width: min(100% - 36px, 1180px);
+  }
+
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    background: var(--canvas);
+  }
+
+  .dashboard {
+    width: min(100% - 28px, 1180px);
+    padding: 28px 0 40px;
+  }
+
+  .dashboard-header {
+    align-items: flex-start;
+    margin-bottom: 18px;
+    padding-bottom: 17px;
+  }
+
+  .dashboard-header h1 {
+    font-size: clamp(1.75rem, 10vw, 2.35rem);
+  }
+
+  .dashboard-header p,
+  .dashboard-header__intro {
+    margin-top: 7px;
+    font-size: 0.94rem;
+  }
+
+  .project-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .project-card {
+    min-height: 220px;
+    border-radius: var(--radius-md);
+  }
+
+  .project-card__header {
+    padding: 18px 18px 14px;
+  }
+
+  .project-card__activity {
+    margin-right: 18px;
+    margin-left: 18px;
+  }
+
+  .project-card__priority {
+    margin-right: 18px;
+    margin-bottom: 18px;
+    margin-left: 18px;
+  }
+
+  .dashboard-state {
+    min-height: 190px;
+    padding: 28px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .project-card:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .project-card,
+  .dashboard-state,
+  .project-card__status,
+  .project-card__priority {
+    border: 1px solid CanvasText;
+  }
+
+  .project-card::before,
+  .project-card__status::before {
+    background: CanvasText;
+  }
+}

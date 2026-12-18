@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <h1>Project Pulse</h1>
+        <p>Current projects, owners, delivery health, and recent activity.</p>
+      </header>
+
+      <section class="project-grid" aria-label="Projects" aria-live="polite">
+        <p class="dashboard-state dashboard-state--loading" role="status">Loading projects…</p>
+      </section>
+    </main>
+
+    <script>
+      const projectGrid = document.querySelector(".project-grid");
+
+      function setState(message, stateName) {
+        projectGrid.replaceChildren();
+        const state = document.createElement("p");
+        state.className = `dashboard-state dashboard-state--${stateName}`;
+        state.setAttribute("role", stateName === "fetch-error" || stateName === "malformed" ? "alert" : "status");
+        state.textContent = message;
+        projectGrid.append(state);
+      }
+
+      function normalizedClass(value) {
+        const normalized = value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return normalized || "unknown";
+      }
+
+      function statusLabel(value) {
+        const labels = {
+          active: "Active",
+          planning: "Planning",
+          "in-progress": "In Progress",
+          "at-risk": "At Risk",
+          blocked: "Blocked",
+          completed: "Completed"
+        };
+        return labels[normalizedClass(value)] || `Unknown (${value})`;
+      }
+
+      function priorityLabel(value) {
+        const labels = {
+          critical: "Critical",
+          high: "High",
+          medium: "Medium",
+          low: "Low"
+        };
+        return labels[normalizedClass(value)] || `Unknown (${value})`;
+      }
+
+      function validateProjects(payload) {
+        if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+          throw new Error("Malformed data: the JSON root must be an object.");
+        }
+        if (!Object.prototype.hasOwnProperty.call(payload, "projects")) {
+          throw new Error('Malformed data: missing required top-level "projects" array.');
+        }
+        if (!Array.isArray(payload.projects)) {
+          throw new Error('Malformed data: top-level "projects" must be an array.');
+        }
+
+        const required = ["name", "owner", "status", "recentActivity", "priority"];
+        const seenNames = new Set();
+        payload.projects.forEach((project, index) => {
+          const position = `project at index ${index}`;
+          if (!project || typeof project !== "object" || Array.isArray(project)) {
+            throw new Error(`Malformed data: ${position} must be an object.`);
+          }
+
+          required.forEach((field) => {
+            if (!Object.prototype.hasOwnProperty.call(project, field)) {
+              throw new Error(`Malformed data: ${position} is missing "${field}".`);
+            }
+            if (typeof project[field] !== "string" || project[field].trim() === "") {
+              throw new Error(`Malformed data: ${position} field "${field}" must be a non-empty string.`);
+            }
+          });
+
+          const key = project.name.trim().toLowerCase();
+          if (seenNames.has(key)) {
+            throw new Error(`Malformed data: duplicate project name "${project.name.trim()}".`);
+          }
+          seenNames.add(key);
+        });
+
+        return payload.projects;
+      }
+
+      function createDetail(label, className, text) {
+        const detail = document.createElement("p");
+        detail.className = className;
+        const labelElement = document.createElement("span");
+        labelElement.className = `${className}__label`;
+        labelElement.textContent = `${label}: `;
+        detail.append(labelElement, document.createTextNode(text));
+        return detail;
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const header = document.createElement("header");
+        header.className = "project-card__header";
+
+        const name = document.createElement("h2");
+        name.className = "project-card__name";
+        name.textContent = project.name;
+
+        const owner = document.createElement("p");
+        owner.className = "project-card__owner";
+        owner.textContent = `Owner: ${project.owner}`;
+
+        header.append(name, owner);
+
+        const statusClass = normalizedClass(project.status);
+        const priorityClass = normalizedClass(project.priority);
+
+        const status = document.createElement("p");
+        status.className = `project-card__status project-card__status--${statusClass}`;
+        status.textContent = `Status: ${statusLabel(project.status)}`;
+
+        const activity = document.createElement("p");
+        activity.className = "project-card__activity";
+        activity.textContent = `Recent activity: ${project.recentActivity}`;
+
+        const priority = document.createElement("p");
+        priority.className = `project-card__priority project-card__priority--${priorityClass}`;
+        priority.textContent = `Priority: ${priorityLabel(project.priority)}`;
+
+        card.append(header, status, activity, priority);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json", { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error(`Fetch error: project-data.json returned HTTP ${response.status} ${response.statusText}.`);
+          }
+
+          let payload;
+          try {
+            payload = await response.json();
+          } catch (error) {
+            throw new Error("Malformed data: project-data.json is not valid JSON.");
+          }
+
+          let projects;
+          try {
+            projects = validateProjects(payload);
+          } catch (error) {
+            throw error;
+          }
+
+          if (projects.length === 0) {
+            setState("No projects are available.", "empty");
+            return;
+          }
+
+          projectGrid.replaceChildren();
+          const fragment = document.createDocumentFragment();
+          projects.forEach((project) => fragment.append(createProjectCard(project)));
+          projectGrid.append(fragment);
+        } catch (error) {
+          if (typeof error.message === "string" && error.message.startsWith("Malformed data:")) {
+            setState(error.message, "malformed");
+          } else {
+            setState(
+              `Fetch error: could not load project-data.json. ${error.message || "The server or browser blocked the request."}`,
+              "fetch-error"
+            );
+          }
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
